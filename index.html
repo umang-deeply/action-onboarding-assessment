@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Deeply — Action Onboarding Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --color-earth: #D49E6E;
+    --color-earth-light: #F5E6D3;
+    --color-earth-muted: #D5AD89;
+    --color-growth: #93B48D;
+    --color-growth-light: #E8F0E6;
+    --color-deep: #121417;
+    --color-white: #FFFFFF;
+    --color-warm-offwhite: #F6F6F3;
+    --color-text-primary: #121417;
+    --color-text-secondary: #5C5C5C;
+    --color-text-muted: #8A8A8A;
+    --color-border: #E0E0E0;
+    --font-display: 'DM Serif Display', Georgia, serif;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-full: 100px;
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+    --transition-fast: 0.15s ease;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: var(--font-sans);
+    background: var(--color-warm-offwhite);
+    color: var(--color-text-primary);
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Progress bar */
+.progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: var(--color-border);
+    z-index: 100;
+}
+.progress-fill {
+    height: 100%;
+    background: var(--color-earth);
+    transition: width 0.4s ease;
+    width: 0%;
+}
+
+/* Top bar */
+.top-bar {
+    position: fixed;
+    top: 4px;
+    left: 0;
+    width: 100%;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 99;
+}
+.back-btn {
+    background: none;
+    border: none;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    transition: background var(--transition-fast);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.back-btn:hover { background: rgba(0,0,0,0.04); }
+.back-btn.hidden { visibility: hidden; }
+.question-counter {
+    font-size: 13px;
+    color: var(--color-text-muted);
+    font-weight: 500;
+}
+
+/* Container */
+.container {
+    max-width: 640px;
+    width: 100%;
+    padding: 0 24px;
+    margin-top: 72px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Screen system */
+.screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 0 24px 60px;
+    opacity: 0;
+    transform: translateX(30px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    pointer-events: none;
+}
+.screen.active {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+    position: relative;
+}
+.screen.exit-left {
+    opacity: 0;
+    transform: translateX(-30px);
+}
+
+/* Section label (inline, above question) */
+.section-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-earth);
+    margin-bottom: 12px;
+}
+
+/* Question screen */
+.question-area { padding-top: 8vh; padding-bottom: 40px; }
+.question-text {
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.5;
+    margin-bottom: 8px;
+    color: var(--color-text-primary);
+}
+.question-subtitle {
+    font-size: 14px;
+    color: var(--color-text-muted);
+    margin-bottom: 24px;
+    font-style: italic;
+    line-height: 1.5;
+}
+
+/* Options */
+.options { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.option-card {
+    background: var(--color-white);
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--color-text-primary);
+    user-select: none;
+}
+.option-card:hover {
+    border-color: var(--color-earth-muted);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+}
+.option-card.selected {
+    border-color: var(--color-earth);
+    border-width: 2px;
+    padding: 13px 17px;
+    background: var(--color-earth-light);
+}
+
+/* Selection hint */
+.selection-hint {
+    font-size: 13px;
+    color: var(--color-text-muted);
+    margin-top: 4px;
+    margin-bottom: 0;
+}
+
+/* Confidential note */
+.confidential-note {
+    font-size: 12px;
+    color: var(--color-text-muted);
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.confidential-note svg { flex-shrink: 0; }
+
+/* Continue button */
+.continue-btn {
+    display: inline-block;
+    background: var(--color-earth);
+    color: var(--color-white);
+    border: none;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 500;
+    padding: 12px 32px;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast), opacity var(--transition-fast);
+}
+.continue-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(212, 158, 110, 0.25); }
+.continue-btn:disabled { opacity: 0.4; cursor: default; transform: none; box-shadow: none; }
+
+.continue-wrap {
+    margin-top: 24px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* Button picker (1-10) */
+.button-picker {
+    margin-top: 20px;
+}
+.picker-buttons {
+    display: flex;
+    gap: 4px;
+    justify-content: center;
+}
+.picker-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid var(--color-border);
+    background: var(--color-white);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.picker-btn:hover {
+    border-color: var(--color-earth-muted);
+    transform: scale(1.08);
+}
+.picker-btn.selected {
+    background: var(--color-earth);
+    border-color: var(--color-earth);
+    color: var(--color-white);
+}
+.picker-anchors {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--color-text-muted);
+    padding: 0 2px;
+}
+
+/* Short text input */
+.text-input {
+    width: 100%;
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--color-text-primary);
+    background: var(--color-white);
+    transition: border-color var(--transition-fast);
+    margin-top: 16px;
+}
+.text-input:focus { outline: none; border-color: var(--color-earth); }
+.text-input::placeholder { color: var(--color-text-muted); }
+
+/* Open text area */
+.text-area {
+    width: 100%;
+    min-height: 140px;
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--color-text-primary);
+    background: var(--color-white);
+    resize: vertical;
+    transition: border-color var(--transition-fast);
+    margin-top: 16px;
+}
+.text-area:focus { outline: none; border-color: var(--color-earth); }
+.text-area::placeholder { color: var(--color-text-muted); }
+
+/* Other option */
+.other-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.other-card .other-label { flex-shrink: 0; }
+.other-card input {
+    flex: 1;
+    border: none;
+    border-bottom: 1.5px solid var(--color-border);
+    background: transparent;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    padding: 4px 0;
+    color: var(--color-text-primary);
+    outline: none;
+    transition: border-color var(--transition-fast);
+}
+.other-card input:focus { border-color: var(--color-earth); }
+.other-card input::placeholder { color: var(--color-text-muted); }
+
+/* Skip button (secondary, next to Continue) */
+.skip-btn {
+    background: none;
+    color: var(--color-text-muted);
+    border: 1.5px solid var(--color-border);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 500;
+    padding: 12px 24px;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    transition: border-color var(--transition-fast), color var(--transition-fast), background var(--transition-fast);
+}
+.skip-btn:hover { border-color: var(--color-text-muted); color: var(--color-text-secondary); background: rgba(0,0,0,0.02); }
+
+/* Text skip link (for open-text only) */
+.skip-link {
+    display: inline-block;
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    border: none;
+    background: none;
+    font-family: var(--font-sans);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color var(--transition-fast);
+    align-self: center;
+}
+.skip-link:hover { color: var(--color-text-secondary); }
+
+/* Thank you screen */
+.thank-you {
+    text-align: center;
+    padding-top: 20vh;
+}
+.thank-you h1 {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 400;
+    margin-bottom: 12px;
+}
+.thank-you p {
+    font-size: 15px;
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+    max-width: 440px;
+    margin: 0 auto 24px;
+}
+
+/* Responsive: mobile button picker */
+@media (max-width: 400px) {
+    .picker-btn {
+        width: 29px;
+        height: 29px;
+        font-size: 11px;
+    }
+    .picker-buttons { gap: 3px; }
+    .question-text { font-size: 18px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Progress Bar -->
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+<!-- Top Bar -->
+<div class="top-bar" id="topBar" style="display:none;">
+    <button class="back-btn hidden" id="backBtn" onclick="goBack()">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 12L6 8L10 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Back
+    </button>
+    <span class="question-counter" id="questionCounter"></span>
+</div>
+
+<div class="container" id="container"></div>
+
+<script>
+// ══════════════════════════════════════════════════
+// SCREEN DATA (~55 screens)
+// ══════════════════════════════════════════════════
+
+const screens = [
+  // ─── Section 0: Your Name ───
+  {
+    id: 'Q0',
+    type: 'short-text',
+    sectionLabel: 'Getting started',
+    text: "What's your name?",
+    subtitle: 'About 7 minutes. No right answers — just honest ones.',
+    placeholder: 'First name',
+    required: true
+  },
+
+  // ─── Section 1: Context & Temperature ───
+  {
+    id: 'Q1',
+    type: 'single-select',
+    sectionLabel: 'Where things are',
+    text: 'What stage best describes your relationship right now?',
+    options: [
+      'Early days — still getting to know each other',
+      'Committed and building a life together',
+      'Long-term — years in, still figuring it out',
+      'At a crossroads — considering what\'s next',
+      'Recently ended or on a break'
+    ]
+  },
+  {
+    id: 'Q1b',
+    type: 'single-select',
+    text: 'How long have you been in this relationship?',
+    options: [
+      'Less than 1 year',
+      '1–2 years',
+      '2–5 years',
+      '5–10 years',
+      '10–20 years',
+      '20+ years'
+    ]
+  },
+  {
+    id: 'Q1c',
+    type: 'single-select',
+    text: 'Do you have children?',
+    options: [
+      'No children',
+      'Pregnant or expecting',
+      'Young children (0–5)',
+      'School-age children (6–12)',
+      'Teenagers (13–18)',
+      'Adult children (18+)',
+      'Blended family'
+    ]
+  },
+  {
+    id: 'Q2a',
+    type: 'multi-select',
+    text: "What's bringing you here?",
+    subtitle: 'Select all that apply.',
+    allowOther: true,
+    options: [
+      'Communication feels difficult',
+      'Trust has been shaken',
+      'We\'ve grown apart over time',
+      'Conflict keeps repeating',
+      'I\'m uncertain about the future',
+      'I want to understand myself better',
+      'General curiosity — things are okay'
+    ]
+  },
+  {
+    id: 'Q2b',
+    type: 'multi-select',
+    text: 'Is any of this also going on?',
+    subtitle: 'Select all that apply, or continue.',
+    skipLabel: 'None of these — continue',
+    condition: function() {
+      var a = answers['Q2a'];
+      if (a && a.length === 1 && a[0] === 'General curiosity — things are okay') return false;
+      return true;
+    },
+    options: [
+      'We had a major fight or crisis',
+      'There was infidelity or betrayal',
+      'I\'m considering whether to stay',
+      'We recently had a baby or major life change',
+      'We\'re in therapy and want additional tools',
+      'I feel us drifting into a roommate dynamic'
+    ]
+  },
+  {
+    id: 'Q3',
+    type: 'button-picker',
+    text: 'How heavy has your relationship felt lately?',
+    leftAnchor: 'Light and manageable',
+    rightAnchor: 'Very heavy'
+  },
+
+  // ─── Section 1.5: Connection Pulse ───
+  {
+    id: 'Q-pulse-1',
+    type: 'button-picker',
+    sectionLabel: 'Connection pulse',
+    subtitle: 'Go with your gut.',
+    text: 'How satisfied are you with your relationship overall?',
+    leftAnchor: 'Very dissatisfied',
+    rightAnchor: 'Very satisfied'
+  },
+  {
+    id: 'Q-pulse-2',
+    type: 'button-picker',
+    text: 'How much do you trust your partner right now?',
+    leftAnchor: 'Very low trust',
+    rightAnchor: 'Deep trust'
+  },
+  {
+    id: 'Q-pulse-3',
+    type: 'button-picker',
+    text: 'How emotionally connected do you feel to your partner right now?',
+    leftAnchor: 'Totally disconnected',
+    rightAnchor: 'Deeply connected'
+  },
+  {
+    id: 'Q-pulse-4',
+    type: 'button-picker',
+    text: 'How satisfied are you with physical intimacy in your relationship?',
+    leftAnchor: 'Very unsatisfied',
+    rightAnchor: 'Very satisfied'
+  },
+  {
+    id: 'Q-pulse-5',
+    type: 'button-picker',
+    text: 'How much do you genuinely enjoy spending time with your partner?',
+    leftAnchor: 'Not at all',
+    rightAnchor: 'Love it'
+  },
+
+  // ─── Section 2: Patterns & Attachment ───
+  {
+    id: 'Q4',
+    type: 'single-select',
+    sectionLabel: 'Patterns',
+    text: 'When conflict happens, what pattern feels most familiar?',
+    options: [
+      'One person withdraws, the other pursues',
+      'Both of us shut down and avoid',
+      'Things escalate quickly into arguments',
+      'We talk in circles without resolution',
+      'Conflict rarely happens openly'
+    ]
+  },
+  {
+    id: 'Q-conflict-freq',
+    type: 'single-select',
+    text: 'How often do you have significant conflicts or fights?',
+    options: [
+      'Multiple times per day',
+      'Daily',
+      'Several times per week',
+      'About once a week',
+      'A few times per month',
+      'Once a month or less',
+      'We rarely or never fight (we avoid conflict)'
+    ]
+  },
+  {
+    id: 'Q-conflict-recur',
+    type: 'single-select',
+    text: 'Has this same pattern or issue happened before?',
+    options: [
+      'First time dealing with this',
+      'Second time — we thought we resolved it',
+      '3–4 times — it keeps coming back',
+      'Too many times to count',
+      'This has been going on for years'
+    ]
+  },
+  {
+    id: 'Q5',
+    type: 'single-select',
+    text: 'How safe does it feel to be fully honest with your partner?',
+    confidential: true,
+    options: [
+      'Very safe — I can share anything',
+      'Mostly safe, with some topics off-limits',
+      'It depends on the day or topic',
+      'Not very safe — I hold back often',
+      'Prefer not to say'
+    ]
+  },
+  {
+    id: 'Q6',
+    type: 'single-select',
+    text: 'When facing relationship challenges, I tend to...',
+    options: [
+      'Need time to process my thoughts before discussing',
+      'Want to talk through my feelings right away',
+      'Prefer a balance of both, depending on the situation'
+    ]
+  },
+  {
+    id: 'Q-listen',
+    type: 'single-select',
+    text: 'When you share something important, does your partner really listen?',
+    options: [
+      'Always or almost always',
+      'Usually',
+      'Sometimes',
+      'Rarely',
+      'Almost never',
+      'They hear my words but don\'t understand my meaning'
+    ]
+  },
+  {
+    id: 'Q7',
+    type: 'single-select',
+    text: 'When my partner seems distant or busy, I typically...',
+    options: [
+      'Feel anxious and want to reconnect quickly',
+      'Give them space and focus on my own activities',
+      'Check in but don\'t worry too much about it',
+      'Feel relieved to have some breathing room'
+    ]
+  },
+  {
+    id: 'Q-new-F',
+    type: 'single-select',
+    text: 'Does emotional sensitivity play a role in your relationship?',
+    options: [
+      'Yes — I tend to feel things more intensely than my partner',
+      'Yes — my partner tends to feel things more intensely',
+      'Yes — we\'re both highly sensitive',
+      'Not really — sensitivity isn\'t a major factor'
+    ]
+  },
+
+  // ─── Section 2.5: Friction & Needs ───
+  {
+    id: 'Q-new-A1',
+    type: 'multi-select',
+    sectionLabel: 'Friction & needs',
+    text: 'Which topics tend to create the most tension?',
+    subtitle: 'Check up to 3 across these two screens.',
+    skipLabel: 'Nothing specific — skip',
+    allowOther: true,
+    max: 3,
+    options: [
+      'Money or finances',
+      'Sex or physical intimacy',
+      'Emotional intimacy / connection',
+      'Communication breakdowns',
+      'Trust issues',
+      'Parenting differences',
+      'Division of household labor'
+    ]
+  },
+  {
+    id: 'Q-new-A2',
+    type: 'multi-select',
+    text: 'Any of these as well?',
+    subtitle: 'Check up to 3 total (including previous screen).',
+    skipLabel: 'None of these',
+    max: 3,
+    options: [
+      'Work-life balance',
+      'Extended family or in-laws',
+      'Different life goals or values',
+      'Jealousy or control issues',
+      'Past betrayals — affairs, lies',
+      'We fight about everything'
+    ]
+  },
+  {
+    id: 'Q-new-B',
+    type: 'multi-select',
+    text: 'What do you need most from your partner right now?',
+    subtitle: 'Select up to two.',
+    skipLabel: 'I\'m not sure right now',
+    allowOther: true,
+    max: 2,
+    options: [
+      'To feel heard and validated',
+      'More affection or physical closeness',
+      'Help with daily responsibilities',
+      'Space and independence',
+      'Emotional presence — just being there',
+      'Consistency and follow-through',
+      'Fun and lightness together'
+    ]
+  },
+
+  // ─── Section 3: Strengths & Struggles ───
+  {
+    id: 'Q8',
+    type: 'single-select',
+    sectionLabel: 'Both sides',
+    text: 'What feels strongest in your relationship right now?',
+    options: [
+      'Shared history and commitment',
+      'Emotional connection and intimacy',
+      'Friendship and companionship',
+      'Practical partnership and teamwork',
+      'Hope that things can improve',
+      'I\'m not sure right now'
+    ]
+  },
+  {
+    id: 'Q9',
+    type: 'multi-select',
+    text: 'What feels hardest right now?',
+    subtitle: 'Select all that apply.',
+    skipLabel: 'Nothing specific stands out',
+    allowOther: true,
+    options: [
+      'Feeling heard and understood',
+      'Managing disagreements without damage',
+      'Feeling emotionally close',
+      'Trusting each other fully',
+      'Knowing what I actually want',
+      'Feeling like we\'re on the same team'
+    ]
+  },
+  {
+    id: 'Q-time',
+    type: 'single-select',
+    text: 'How much meaningful time do you spend together each week?',
+    subtitle: 'Not logistics — actual connection.',
+    options: [
+      'Less than 30 minutes',
+      '30 minutes – 1 hour',
+      '1–3 hours',
+      '3–5 hours',
+      '5–10 hours',
+      '10+ hours',
+      'We\'re together physically but not really connecting'
+    ]
+  },
+
+  // ─── Section 3.5: Dimension Scan ───
+  {
+    id: 'Q-new-G1',
+    type: 'multi-select',
+    sectionLabel: 'Almost there',
+    text: 'Which of these feel relevant to your relationship right now?',
+    subtitle: 'Select all that apply across these three screens.',
+    skipLabel: 'None of these',
+    options: [
+      'Managing emotions during disagreements',
+      'Feeling confident in my own worth',
+      'Keeping my sense of self in the relationship',
+      'Following through on commitments to each other',
+      'Health issues affecting our relationship',
+      'Expressing needs clearly',
+      'Physical affection or sexual connection'
+    ]
+  },
+  {
+    id: 'Q-new-G2',
+    type: 'multi-select',
+    text: 'Any of these?',
+    subtitle: 'Select all that apply.',
+    skipLabel: 'None of these',
+    options: [
+      'Dividing household work fairly',
+      'Being on the same page about money',
+      'Finding enough quality time',
+      'Maintaining healthy personal boundaries',
+      'Navigating family or outside pressures',
+      'Sharing core values or beliefs',
+      'Agreeing on big life decisions'
+    ]
+  },
+  {
+    id: 'Q-new-G3',
+    type: 'multi-select',
+    text: 'And any of these?',
+    subtitle: 'Select all that apply.',
+    skipLabel: 'None of these',
+    options: [
+      'Growing in the same direction',
+      'Being able to repair after fights',
+      'Staying a team under pressure',
+      'Healing from past pain together',
+      'Feeling appreciated and respected',
+      'Feeling equal in the relationship',
+      'Both being invested in making it work'
+    ]
+  },
+
+  // ─── Section 4: Situation & Dream ───
+  {
+    id: 'Q10',
+    type: 'single-select',
+    sectionLabel: 'Your situation',
+    text: 'Are you going through this process alone or with your partner?',
+    options: [
+      'Just me, for now',
+      'Together — we\'re both participating',
+      'I\'m not sure yet'
+    ]
+  },
+  {
+    id: 'Q-partner-percep',
+    type: 'single-select',
+    text: 'How would your partner describe the state of your relationship right now?',
+    condition: function() {
+      var a = answers['Q10'];
+      return a === 'Just me, for now' || a === 'I\'m not sure yet';
+    },
+    options: [
+      'They\'re also very concerned (similar to me)',
+      'They\'re concerned but less urgent than I am',
+      'They think things are mostly fine',
+      'I\'m not sure how they\'d rate it',
+      'We haven\'t discussed this openly',
+      'They\'re checked out or distant'
+    ]
+  },
+  {
+    id: 'Q11',
+    type: 'multi-select',
+    text: 'What have you tried already?',
+    subtitle: 'Select all that apply.',
+    allowOther: true,
+    options: [
+      'Couples therapy or counseling',
+      'Individual therapy',
+      'Self-help books or courses',
+      'Conversations with friends or family',
+      'Taking space or time apart',
+      'Nothing yet — this is a first step'
+    ]
+  },
+  {
+    id: 'Q-new-C1',
+    type: 'multi-select',
+    text: 'What major stressors are currently impacting your relationship?',
+    subtitle: 'Check all that apply across these two screens.',
+    skipLabel: 'No major stressors',
+    allowOther: true,
+    options: [
+      'New baby or young children',
+      'Teenagers',
+      'Blended family challenges',
+      'Job loss or major career change',
+      'Financial crisis or debt',
+      'Serious health issues — you or partner'
+    ]
+  },
+  {
+    id: 'Q-new-C2',
+    type: 'multi-select',
+    text: 'Any of these stressors?',
+    subtitle: 'Check all that apply.',
+    skipLabel: 'None of these',
+    options: [
+      'Caring for aging parents',
+      'Recent death or loss',
+      'Major move or relocation',
+      'Long-distance relationship',
+      'None of these'
+    ]
+  },
+  {
+    id: 'Q-safety',
+    type: 'multi-select',
+    text: 'Are any of the following present in your relationship?',
+    subtitle: 'This helps us provide appropriate resources. Select all that apply.',
+    confidential: true,
+    options: [
+      'Physical violence or threats',
+      'Emotional abuse or manipulation',
+      'Substance abuse significantly impacting the relationship',
+      'Severe untreated mental health issues',
+      'One partner completely unwilling to participate',
+      'Legal separation or divorce already in process',
+      'None of the above'
+    ]
+  },
+  {
+    id: 'Q12',
+    type: 'open-text',
+    text: 'In your own words, what would clarity look like for you after this?',
+    placeholder: 'Write 1–3 sentences about what "better" would look like...',
+    skipLabel: 'Not sure? You may skip and continue'
+  },
+
+  // ─── Section 5: Action Deepening ───
+  {
+    id: 'Q13',
+    type: 'single-select',
+    sectionLabel: 'What might help',
+    text: 'When you think about what\'s keeping things stuck, which feels most true?',
+    options: [
+      'We don\'t know HOW to handle things differently',
+      'Old hurts and unresolved issues keep coming back',
+      'We don\'t have any routines or systems for dealing with things',
+      'We\'re too overwhelmed by life to give the relationship attention',
+      'I don\'t really understand what\'s going wrong or why'
+    ]
+  },
+  {
+    id: 'Q-new-D',
+    type: 'single-select',
+    text: 'When you think about your history together, which feels most true?',
+    options: [
+      'We\'ve mostly worked through past hurts — things feel clean',
+      'There are a few things that still sting, but we\'ve moved on',
+      'There\'s something specific that was never fully resolved',
+      'There\'s a pile-up of small disappointments over time',
+      'Something big happened that changed everything'
+    ]
+  },
+  {
+    id: 'Q-new-E',
+    type: 'multi-select',
+    text: 'Do you currently have any of these?',
+    subtitle: 'Select all that apply.',
+    allowOther: true,
+    options: [
+      'Regular check-ins or relationship conversations',
+      'Agreed-upon ways to handle conflict',
+      'Protected couple time — date nights, dedicated evenings',
+      'Shared system for household tasks or planning',
+      'Ways to reconnect after a fight',
+      'None of these'
+    ]
+  },
+  {
+    id: 'Q14',
+    type: 'single-select',
+    text: 'If you could wave a magic wand and change one thing, what would it be?',
+    options: [
+      'We could talk about hard things without it blowing up',
+      'We could finally move past the things that haunt us',
+      'We had a rhythm — regular check-ins, clear agreements',
+      'We had more time and energy for each other',
+      'I understood what\'s really going on between us'
+    ]
+  },
+  {
+    id: 'Q15',
+    type: 'single-select',
+    text: 'When you\'ve tried to improve things — even small attempts — what usually happens?',
+    options: [
+      'It helps for a day or two, then we fall back into old patterns',
+      'My partner gets defensive or shuts down',
+      'I don\'t know where to start or what to try',
+      'The past comes up and derails everything',
+      'Life just takes over — we run out of steam',
+      'We haven\'t really tried — this is the first step'
+    ]
+  },
+  {
+    id: 'Q-new-H',
+    type: 'single-select',
+    text: 'When you think about trying something new in your relationship, what\'s the biggest thing holding you back?',
+    options: [
+      'Fear of making things worse',
+      'I don\'t believe it would actually change anything',
+      'I don\'t have the emotional energy',
+      'I\'m afraid of my partner\'s reaction',
+      'Guilt or shame about my own behavior',
+      'I wouldn\'t know where to start',
+      'Nothing specific — I\'m actually ready to try'
+    ]
+  },
+  {
+    id: 'Q16',
+    type: 'single-select',
+    text: 'How much energy do you realistically have for working on your relationship right now?',
+    options: [
+      'Almost none — I\'m running on empty',
+      'A little — but it has to be small and manageable',
+      'Moderate — I\'m willing to try something meaningful',
+      'A lot — I\'m ready to do real work'
+    ]
+  },
+  {
+    id: 'Q17',
+    type: 'single-select',
+    text: 'If we suggested ONE small thing to try this week, which sounds most doable for you?',
+    options: [
+      'Notice one moment where I hold back from saying what I feel — and say it',
+      'Write down one thing I\'ve been carrying that I haven\'t told my partner',
+      'Set a 10-minute check-in with my partner this week',
+      'Protect 30 minutes this week that\'s just for us — no logistics',
+      'Journal about one recurring pattern and what might be underneath it'
+    ]
+  },
+  {
+    id: 'Q18',
+    type: 'single-select',
+    text: 'How receptive do you think your partner would be if you brought something small home from this?',
+    condition: function() {
+      var a = answers['Q10'];
+      return a === 'Just me, for now' || a === 'I\'m not sure yet';
+    },
+    options: [
+      'They\'d probably be open to it',
+      'They might be skeptical but willing',
+      'They\'d probably resist',
+      'I honestly don\'t know'
+    ]
+  },
+
+  // ─── Thank You ───
+  {
+    id: 'thank-you',
+    type: 'thank-you'
+  }
+];
+
+
+// ══════════════════════════════════════════════════
+// ENGINE
+// ══════════════════════════════════════════════════
+
+var answers = {};
+var navHistory = [];    // indices of visited screens (for back nav)
+var currentIndex = -1;
+var totalQuestions = screens.filter(function(s) { return s.type !== 'thank-you'; }).length;
+var autoAdvanceTimer = null;
+
+var container = document.getElementById('container');
+var progressFill = document.getElementById('progressFill');
+var topBar = document.getElementById('topBar');
+var backBtn = document.getElementById('backBtn');
+var questionCounter = document.getElementById('questionCounter');
+
+function getQuestionNumber(idx) {
+    var count = 0;
+    for (var i = 0; i <= idx; i++) {
+        if (screens[i].type !== 'thank-you') count++;
+    }
+    return count;
+}
+
+function updateProgress(idx) {
+    var qNum = getQuestionNumber(idx);
+    var pct = Math.round((qNum / totalQuestions) * 100);
+    progressFill.style.width = pct + '%';
+
+    var s = screens[idx];
+    if (s.type === 'thank-you') {
+        questionCounter.textContent = '';
+    } else {
+        questionCounter.textContent = qNum + ' of ' + totalQuestions;
+    }
+}
+
+function updateTopBar(idx) {
+    if (idx <= 0) {
+        topBar.style.display = 'none';
+        return;
+    }
+    topBar.style.display = 'flex';
+    backBtn.classList.toggle('hidden', navHistory.length <= 1);
+    updateProgress(idx);
+}
+
+// ─── Renderers ───
+
+function renderScreen(idx) {
+    var s = screens[idx];
+    var el = document.createElement('div');
+    el.className = 'screen';
+    el.dataset.index = idx;
+
+    switch (s.type) {
+        case 'short-text':        renderShortText(el, s); break;
+        case 'single-select':     renderSingleSelect(el, s); break;
+        case 'multi-select':      renderMultiSelect(el, s); break;
+        case 'button-picker':     renderButtonPicker(el, s); break;
+        case 'open-text':         renderOpenText(el, s); break;
+        case 'thank-you':         renderThankYou(el); break;
+    }
+
+    return el;
+}
+
+function sectionHtml(s) {
+    return s.sectionLabel ? '<div class="section-label">' + esc(s.sectionLabel) + '</div>' : '';
+}
+
+function renderShortText(el, s) {
+    var saved = answers[s.id] || '';
+    el.innerHTML =
+        '<div class="question-area">' +
+            sectionHtml(s) +
+            '<div class="question-text">' + esc(s.text) + '</div>' +
+            (s.subtitle ? '<div class="question-subtitle">' + esc(s.subtitle) + '</div>' : '') +
+            '<input class="text-input" type="text" placeholder="' + esc(s.placeholder || '') + '" value="' + esc(saved) + '" id="input-' + s.id + '" autocomplete="off">' +
+            '<div class="continue-wrap">' +
+                '<button class="continue-btn" id="continue-' + s.id + '" onclick="submitText(\'' + s.id + '\')" ' + (saved ? '' : 'disabled') + '>Continue</button>' +
+            '</div>' +
+        '</div>';
+    setTimeout(function() {
+        var inp = document.getElementById('input-' + s.id);
+        var btn = document.getElementById('continue-' + s.id);
+        if (inp) {
+            inp.addEventListener('input', function() {
+                btn.disabled = !inp.value.trim();
+            });
+            inp.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && inp.value.trim()) submitText(s.id);
+            });
+            inp.focus();
+        }
+    }, 400);
+}
+
+function renderSingleSelect(el, s) {
+    var saved = answers[s.id] || null;
+    var html = '<div class="question-area">';
+    html += sectionHtml(s);
+    html += '<div class="question-text">' + esc(s.text) + '</div>';
+    if (s.subtitle) html += '<div class="question-subtitle">' + esc(s.subtitle) + '</div>';
+    html += '<div class="options">';
+    s.options.forEach(function(opt, i) {
+        var sel = saved === opt ? ' selected' : '';
+        html += '<div class="option-card' + sel + '" data-qid="' + s.id + '" data-idx="' + i + '" onclick="selectSingle(this, \'' + s.id + '\', ' + i + ')">' + esc(opt) + '</div>';
+    });
+    html += '</div>';
+    if (s.confidential) {
+        html += '<div class="confidential-note"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1C3.7 1 1 3.7 1 7s2.7 6 6 6 6-2.7 6-6S10.3 1 7 1zm0 2a1 1 0 110 2 1 1 0 010-2zm1.5 8h-3v-1h1V7H5.5V6h2v4h1v1z" fill="#8A8A8A"/></svg>Your answer is confidential</div>';
+    }
+    html += '</div>';
+    el.innerHTML = html;
+}
+
+function renderMultiSelect(el, s) {
+    var saved = answers[s.id] || [];
+    var html = '<div class="question-area">';
+    html += sectionHtml(s);
+    html += '<div class="question-text">' + esc(s.text) + '</div>';
+    if (s.subtitle) html += '<div class="question-subtitle">' + esc(s.subtitle) + '</div>';
+    if (s.max) html += '<div class="selection-hint" id="hint-' + s.id + '">' + saved.length + ' of ' + s.max + ' selected</div>';
+    html += '<div class="options">';
+    s.options.forEach(function(opt, i) {
+        var sel = saved.indexOf(opt) >= 0 ? ' selected' : '';
+        html += '<div class="option-card' + sel + '" data-qid="' + s.id + '" data-idx="' + i + '" onclick="toggleMulti(this, \'' + s.id + '\', ' + i + ')">' + esc(opt) + '</div>';
+    });
+    if (s.allowOther) {
+        var otherVal = (answers[s.id + '_other'] || '');
+        var otherSel = otherVal ? ' selected' : '';
+        html += '<div class="option-card other-card' + otherSel + '" id="other-card-' + s.id + '" onclick="focusOther(\'' + s.id + '\')">';
+        html += '<span class="other-label">Other:</span>';
+        html += '<input type="text" placeholder="Type here" id="other-input-' + s.id + '" value="' + esc(otherVal) + '" onclick="event.stopPropagation()" oninput="updateOther(\'' + s.id + '\')">';
+        html += '</div>';
+    }
+    html += '</div>';
+    if (s.confidential) {
+        html += '<div class="confidential-note"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1C3.7 1 1 3.7 1 7s2.7 6 6 6 6-2.7 6-6S10.3 1 7 1zm0 2a1 1 0 110 2 1 1 0 010-2zm1.5 8h-3v-1h1V7H5.5V6h2v4h1v1z" fill="#8A8A8A"/></svg>Your answer is confidential</div>';
+    }
+    html += '<div class="continue-wrap">';
+    if (s.skipLabel) {
+        html += '<button class="skip-btn" onclick="skipAndAdvance(\'' + s.id + '\')">' + esc(s.skipLabel) + '</button>';
+    }
+    html += '<button class="continue-btn" id="continue-' + s.id + '" onclick="advanceMulti(\'' + s.id + '\')" ' + (saved.length || (s.allowOther && answers[s.id + '_other']) ? '' : 'disabled') + '>Continue</button>';
+    html += '</div>';
+    html += '</div>';
+    el.innerHTML = html;
+}
+
+function renderButtonPicker(el, s) {
+    var saved = answers[s.id] || null;
+    var html = '<div class="question-area">';
+    html += sectionHtml(s);
+    html += '<div class="question-text">' + esc(s.text) + '</div>';
+    if (s.subtitle) html += '<div class="question-subtitle">' + esc(s.subtitle) + '</div>';
+    html += '<div class="button-picker">';
+    html += '<div class="picker-buttons">';
+    for (var i = 1; i <= 10; i++) {
+        var sel = saved === i ? ' selected' : '';
+        html += '<button class="picker-btn' + sel + '" data-val="' + i + '" onclick="selectPicker(this, \'' + s.id + '\', ' + i + ')">' + i + '</button>';
+    }
+    html += '</div>';
+    html += '<div class="picker-anchors"><span>' + esc(s.leftAnchor) + '</span><span>' + esc(s.rightAnchor) + '</span></div>';
+    html += '</div></div>';
+    el.innerHTML = html;
+}
+
+function renderOpenText(el, s) {
+    var saved = answers[s.id] || '';
+    var html = '<div class="question-area">';
+    html += '<div class="question-text">' + esc(s.text) + '</div>';
+    html += '<textarea class="text-area" placeholder="' + esc(s.placeholder || '') + '" id="input-' + s.id + '">' + esc(saved) + '</textarea>';
+    html += '<div class="continue-wrap">';
+    html += '<button class="continue-btn" id="continue-' + s.id + '" onclick="submitOpenText(\'' + s.id + '\')">Continue</button>';
+    html += '</div>';
+    if (s.skipLabel) {
+        html += '<button class="skip-link" onclick="skipAndAdvance(\'' + s.id + '\')">' + esc(s.skipLabel) + '</button>';
+    }
+    html += '</div>';
+    el.innerHTML = html;
+    setTimeout(function() {
+        var ta = document.getElementById('input-' + s.id);
+        if (ta) ta.focus();
+    }, 400);
+}
+
+function renderThankYou(el) {
+    var name = answers['Q0'] || 'there';
+    el.innerHTML =
+        '<div class="thank-you">' +
+            '<h1>Thank you, ' + esc(name) + '</h1>' +
+            '<p>That\'s everything. Your responses will shape a personalized action plan — one small step at a time.</p>' +
+            '<p style="font-size:13px; color:var(--color-text-muted);">In the real flow, this would transition to your results reveal.</p>' +
+            '<div style="margin-top:24px; text-align:left; max-width:540px; margin-left:auto; margin-right:auto;">' +
+                '<pre id="json-output" style="background:#fff; border:1.5px solid var(--color-border); border-radius:var(--radius-md); padding:16px; font-size:12px; line-height:1.5; max-height:300px; overflow:auto; white-space:pre-wrap; word-break:break-word; text-align:left;">' + esc(buildAnswersJson()) + '</pre>' +
+            '</div>' +
+            '<div class="continue-wrap" style="margin-top:16px">' +
+                '<button class="continue-btn" onclick="copyJson()" id="copy-json-btn">Copy JSON</button>' +
+                '<button class="skip-btn" onclick="restart()">Start Over</button>' +
+            '</div>' +
+        '</div>';
+}
+
+function buildAnswersJson() {
+    var output = [];
+    screens.forEach(function(s) {
+        if (s.type === 'thank-you') return;
+        var entry = { id: s.id, question: s.text };
+        if (answers[s.id] !== undefined) {
+            entry.answer = answers[s.id];
+        } else {
+            entry.answer = null;
+        }
+        if (answers[s.id + '_other']) {
+            entry.other = answers[s.id + '_other'];
+        }
+        output.push(entry);
+    });
+    return JSON.stringify(output, null, 2);
+}
+
+function copyJson() {
+    var json = buildAnswersJson();
+    navigator.clipboard.writeText(json).then(function() {
+        var btn = document.getElementById('copy-json-btn');
+        btn.textContent = 'Copied!';
+        setTimeout(function() { btn.textContent = 'Copy JSON'; }, 2000);
+    });
+}
+
+// ─── Interactions ───
+
+function selectSingle(card, qid, idx) {
+    var s = screens.find(function(x) { return x.id === qid; });
+    answers[qid] = s.options[idx];
+
+    // Visual update
+    var cards = card.parentElement.querySelectorAll('.option-card');
+    cards.forEach(function(c) { c.classList.remove('selected'); });
+    card.classList.add('selected');
+
+    // Auto-advance after 400ms
+    clearTimeout(autoAdvanceTimer);
+    autoAdvanceTimer = setTimeout(advance, 400);
+}
+
+function toggleMulti(card, qid, idx) {
+    var s = screens.find(function(x) { return x.id === qid; });
+    if (!answers[qid]) answers[qid] = [];
+
+    var opt = s.options[idx];
+    var pos = answers[qid].indexOf(opt);
+
+    if (pos >= 0) {
+        answers[qid].splice(pos, 1);
+        card.classList.remove('selected');
+    } else {
+        if (s.max && answers[qid].length >= s.max) return; // at max
+        answers[qid].push(opt);
+        card.classList.add('selected');
+    }
+
+    // Update hint
+    if (s.max) {
+        var hint = document.getElementById('hint-' + qid);
+        if (hint) hint.textContent = answers[qid].length + ' of ' + s.max + ' selected';
+    }
+
+    // Enable/disable continue
+    var btn = document.getElementById('continue-' + qid);
+    if (btn) btn.disabled = answers[qid].length === 0;
+}
+
+function selectPicker(btn, qid, val) {
+    answers[qid] = val;
+
+    var btns = btn.parentElement.querySelectorAll('.picker-btn');
+    btns.forEach(function(b) { b.classList.remove('selected'); });
+    btn.classList.add('selected');
+
+    clearTimeout(autoAdvanceTimer);
+    autoAdvanceTimer = setTimeout(advance, 400);
+}
+
+function submitText(qid) {
+    var inp = document.getElementById('input-' + qid);
+    if (inp && inp.value.trim()) {
+        answers[qid] = inp.value.trim();
+        advance();
+    }
+}
+
+function submitOpenText(qid) {
+    var inp = document.getElementById('input-' + qid);
+    if (inp) answers[qid] = inp.value.trim();
+    advance();
+}
+
+function focusOther(qid) {
+    var inp = document.getElementById('other-input-' + qid);
+    if (inp) inp.focus();
+}
+
+function updateOther(qid) {
+    var inp = document.getElementById('other-input-' + qid);
+    var card = document.getElementById('other-card-' + qid);
+    var val = inp ? inp.value.trim() : '';
+    answers[qid + '_other'] = val;
+    if (card) card.classList.toggle('selected', !!val);
+    // Enable continue if other has text or selections exist
+    var btn = document.getElementById('continue-' + qid);
+    if (btn) btn.disabled = !val && !(answers[qid] && answers[qid].length > 0);
+}
+
+function advanceMulti(qid) {
+    var hasSelections = answers[qid] && answers[qid].length > 0;
+    var hasOther = !!answers[qid + '_other'];
+    if (hasSelections || hasOther) advance();
+}
+
+function skipAndAdvance(qid) {
+    if (!answers[qid]) answers[qid] = [];
+    advance();
+}
+
+// ─── Navigation ───
+
+function getNextIndex(fromIdx) {
+    var next = fromIdx + 1;
+    while (next < screens.length) {
+        var s = screens[next];
+        if (s.condition && !s.condition()) {
+            next++;
+            continue;
+        }
+        return next;
+    }
+    return -1; // no more
+}
+
+function advance() {
+    clearTimeout(autoAdvanceTimer);
+    var next = getNextIndex(currentIndex);
+    if (next < 0) return;
+    navigateTo(next, 'forward');
+}
+
+function goBack() {
+    if (navHistory.length <= 1) return;
+    navHistory.pop(); // remove current
+    var prev = navHistory[navHistory.length - 1];
+    navigateTo(prev, 'back');
+}
+
+function navigateTo(idx, direction) {
+    var oldScreen = container.querySelector('.screen.active');
+
+    // Animate old screen out
+    if (oldScreen) {
+        oldScreen.classList.remove('active');
+        oldScreen.classList.add(direction === 'forward' ? 'exit-left' : '');
+        if (direction === 'back') {
+            oldScreen.style.transform = 'translateX(30px)';
+            oldScreen.style.opacity = '0';
+        }
+        setTimeout(function() {
+            if (oldScreen.parentNode) oldScreen.parentNode.removeChild(oldScreen);
+        }, 400);
+    }
+
+    // Track history
+    if (direction === 'forward') {
+        navHistory.push(idx);
+    }
+    currentIndex = idx;
+
+    // Render and show new screen
+    var newScreen = renderScreen(idx);
+    if (direction === 'back') {
+        newScreen.style.transform = 'translateX(-30px)';
+    }
+    container.appendChild(newScreen);
+
+    // Trigger reflow then animate in
+    newScreen.offsetHeight;
+    requestAnimationFrame(function() {
+        newScreen.classList.add('active');
+    });
+
+    updateTopBar(idx);
+
+    // Scroll to top
+    window.scrollTo(0, 0);
+}
+
+function restart() {
+    answers = {};
+    navHistory = [];
+    currentIndex = -1;
+    progressFill.style.width = '0%';
+    navigateTo(0, 'forward');
+}
+
+function esc(str) {
+    if (!str) return '';
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+}
+
+// ─── Init ───
+navigateTo(0, 'forward');
+
+</script>
+</body>
+</html>
